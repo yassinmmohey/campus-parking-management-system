@@ -19,7 +19,7 @@ class SuspensionPolicy(Service):
 
     def recount(self, actor: str, item: Violation) -> Suspension | None:
         """An early-ended suspension still occupies its unique semester slot."""
-        scope = dict(subject_key=item.subject_key, semester=item.semester)
+        scope = {"subject_key": item.subject_key, "semester": item.semester}
         count = self.r.violation.count(**scope, status__ne="cancelled")
         current = self.r.suspension.find(**scope)
         now = self.clock.now()
@@ -97,4 +97,9 @@ class ViolationService(SuspensionPolicy):
             s for k in subjects for s in self.r.suspension.all(subject_key=k)
         ]
         total = sum(v.amount for v in rows if v.status == "unpaid")
-        return dict(rows=rows, total=total, suspensions=suspensions, plate=plate)
+        return {
+            "rows": rows,
+            "total": total,
+            "suspensions": suspensions,
+            "plate": plate,
+        }

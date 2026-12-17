@@ -1,5 +1,17 @@
 {% extends 'base.html' %}
-{% from 'macros.html' import field,timeinput,pager,panel,empty,decision,permit_card,vehicles,availability,blocks,fines,decisions with context %}
+{% from 'macros.html' import field with context %}
 {% block content %}
-<form method="post" enctype="multipart/form-data" class="card stack form">{{token()}}<h2>Driver details</h2><div class="columns">{{field('university_id','University ID',value=g.user.university_id,readonly=true)}}{{field('name','Full name',value=g.user.name)}}{{field('contact','Contact number or email',value=g.user.contact)}}</div><hr><h2>Vehicle details</h2><div class="columns">{{field('plate','Plate',hint='Spaces and dashes are removed.')}}{{field('make','Make')}}{{field('colour','Colour')}}{{field('evidence','Evidence of vehicle use','file',hint='One PDF, JPG or PNG up to 5 MB.')}}</div><div class="actions"><button>Submit registration</button><a href="/driver/permit">Cancel</a></div></form>
+<form method="post" enctype="multipart/form-data" class="card stack form">{{token()}}
+<h2>Driver details</h2>
+<div class="columns">{{field('university_id','University ID',value=g.user.university_id,readonly=true)}}
+{{field('name','Full name',value=g.user.name)}}
+{{field('contact','Contact number or email',value=g.user.contact)}}</div><hr>
+<h2>Vehicle details</h2>
+<div class="columns">{{field('plate','Plate',hint='Spaces and dashes are removed.')}}
+{{field('make','Make')}}
+{{field('colour','Colour')}}
+{{field('evidence','Evidence of vehicle use','file',hint='One PDF, JPG or PNG up to 5 MB.')}}</div>
+<div class="actions"><button>Submit registration</button><a href="/driver/permit">Cancel</a>
+</div>
+</form>
 {% endblock %}

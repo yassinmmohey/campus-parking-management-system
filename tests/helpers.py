@@ -18,17 +18,17 @@ def submit(
     s: Services, path: Path, plate: str = "A", owner: str = "S100", **overrides: Any
 ) -> Registration:
     """Supply a complete application, varying one detail."""
-    data = dict(
-        uid=owner,
-        name="Mona",
-        contact="123",
-        plate=plate,
-        make="Kia",
-        colour="Blue",
-        filename="proof.pdf",
-        data=b"%PDF-1.4",
-        uploads=path,
-    )
+    data = {
+        "uid": owner,
+        "name": "Mona",
+        "contact": "123",
+        "plate": plate,
+        "make": "Kia",
+        "colour": "Blue",
+        "filename": "proof.pdf",
+        "data": b"%PDF-1.4",
+        "uploads": path,
+    }
     return s.registration.submit(owner, **(data | overrides))
 
 

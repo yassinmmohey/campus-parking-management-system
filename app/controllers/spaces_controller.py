@@ -59,7 +59,7 @@ def grid() -> Any:
         )
         return done(
             f"{item.space_id} is now {item.status}.",
-            "/officer/spaces?" + urlencode(dict(zone=item.zone_id)),
+            "/officer/spaces?" + urlencode({"zone": item.zone_id}),
         )
     zones = g.s.r.zone.all()[::-1]
     key = request.args.get("zone", zones[0].zone_id if zones else "")

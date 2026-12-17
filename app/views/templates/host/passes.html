@@ -1,8 +1,18 @@
 {% extends 'base.html' %}
-{% from 'macros.html' import field,timeinput,pager,panel,empty,decision,permit_card,vehicles,availability,blocks,fines,decisions with context %}
+{% from 'macros.html' import pager, empty with context %}
 {% block content %}
-<div class="actions"><a class="button" href="/host/passes/new">＋ Request visitor pass</a></div>
-<div class="columns">{% for p in rows %}<section class="card"><div class="section-title"><h2>{{p.guest_name}}</h2>{{badge('expired' if p.expiry and p.expiry<=g.now else p.status)}}</div>
+<div class="actions"><a class="button" href="/host/passes/new">＋ Request visitor pass</a>
+</div>
+<div class="columns">
+{% for p in rows %}
+<section class="card">
+<div class="section-title">
+<h2>{{p.guest_name}}</h2>{{badge('expired' if p.expiry and p.expiry<=g.now else p.status)}}</div>
 <div class="share">Cairo University · {{p.credential_id or p.request_id}} · {{p.plate}}<br>Start {{p.start|stamp}} · Expiry {{p.expiry|stamp}} (Africa/Cairo)</div>
-<p>{{p.purpose}} {{p.rejection_reason}}</p>{% if p.credential_id %}<div class="actions"><button type="button" data-copy>Copy pass details</button><a href="/host/passes/{{p.credential_id}}/violations">Visitor fines →</a></div>{% endif %}</section>{% else %}{{empty('No visitor requests yet.')}}{% endfor %}</div>{{pager()}}
+<p>{{p.purpose}} {{p.rejection_reason}}</p>
+{% if p.credential_id %}
+<div class="actions"><button type="button" data-copy>Copy pass details</button><a href="/host/passes/{{p.credential_id}}/violations">Visitor fines →</a>
+</div>
+{% endif %}</section>
+{% else %}{{empty('No visitor requests yet.')}}{% endfor %}</div>{{pager()}}
 {% endblock %}

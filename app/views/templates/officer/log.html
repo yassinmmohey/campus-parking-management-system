@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from 'macros.html' import field,timeinput,pager,panel,empty,decision,permit_card,vehicles,availability,blocks,fines,decisions with context %}
+{% from 'macros.html' import pager, decisions with context %}
 {% block content %}
 <div class="card">{{decisions(rows)}}{{pager()}}</div>
 {% endblock %}

@@ -204,7 +204,12 @@ def test_gate_http(
     p1(s, tmp_path)
     path = "/api/gate/check"
     headers = {"X-Gate-Key": web.config["GATE_API_KEY"]}
-    data = dict(plate="A", credential_id="P1", time=NOW.isoformat(), gate_id="G1")
+    data = {
+        "plate": "A",
+        "credential_id": "P1",
+        "time": NOW.isoformat(),
+        "gate_id": "G1",
+    }
     for target in (path, "/api/gate/crossing"):
         for h in ({}, {"X-Gate-Key": "wrong"}):
             assert c.post(target, headers=h, json=data).status_code == 401
@@ -215,13 +220,13 @@ def test_gate_http(
             == 400
         )
     assert c.post(path, headers=headers, json=data).json["decision"] == "ALLOW"
-    msg = dict(
-        plate="A",
-        gate_id="G1",
-        message_id="Z1",
-        time=NOW.isoformat(),
-        direction="entry",
-    )
+    msg = {
+        "plate": "A",
+        "gate_id": "G1",
+        "message_id": "Z1",
+        "time": NOW.isoformat(),
+        "direction": "entry",
+    }
     for duplicate in (False, True):
         assert (
             c.post("/api/gate/crossing", headers=headers, json=msg).json["duplicate"]
@@ -248,15 +253,15 @@ def test_presentation_flow(web: Flask, s: Services) -> None:
         [student, admin, host, officer], ["S100", "A1", "E200", "O1"]
     ):
         assert login(client, user).status_code == 200
-    app = dict(
-        university_id="S100",
-        name="Mona",
-        contact="555",
-        plate="a-1",
-        make="Kia",
-        colour="Blue",
-        evidence=(BytesIO(b"%PDF-1.4"), "../../proof.pdf"),
-    )
+    app = {
+        "university_id": "S100",
+        "name": "Mona",
+        "contact": "555",
+        "plate": "a-1",
+        "make": "Kia",
+        "colour": "Blue",
+        "evidence": (BytesIO(b"%PDF-1.4"), "../../proof.pdf"),
+    }
     assert post(student, "/driver/registrations/new", **app).status_code == 303
     reg = s.r.registration.get()
     assert reg.original_name == "proof.pdf" and reg.evidence != "proof.pdf"
@@ -290,7 +295,7 @@ def test_presentation_flow(web: Flask, s: Services) -> None:
         == 303
     )
     assert b"Copy pass details" in host.get("/host/passes").data
-    check = dict(gate_id="G1", time=NOW.isoformat(), plate="A1")
+    check = {"gate_id": "G1", "time": NOW.isoformat(), "plate": "A1"}
     assert b"ALLOW" in post(officer, "/gate-simulator", credential_id=key, **check).data
     assert (
         post(
@@ -312,7 +317,7 @@ def test_presentation_flow(web: Flask, s: Services) -> None:
     assert (
         officer.post(
             "/api/spaces/update",
-            json=dict(space_id="X", status="free"),
+            json={"space_id": "X", "status": "free"},
             headers={"X-CSRF-Token": token(officer)},
         ).status_code
         == 404
@@ -331,7 +336,7 @@ def test_presentation_flow(web: Flask, s: Services) -> None:
     assert b"EGP 900" in student.get("/driver/violations").data
     a, b, _ = s.r.violation.all()
     pay = f"/admin/violations/{a.violation_id}/payment"
-    fields = dict(receipt="R1", amount="300", payment_date=str(NOW.date()))
+    fields = {"receipt": "R1", "amount": "300", "payment_date": str(NOW.date())}
     assert b"Confirm" in post(admin, pay, **fields).data
     assert s.r.payment.count() == 0
     assert post(admin, pay, confirmed="yes", **fields).status_code == 303

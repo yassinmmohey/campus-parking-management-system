@@ -101,7 +101,7 @@ def violations(uid: str | None = None) -> str:
     return page(
         "report",
         "My fines",
-        "Review incidents, receipts and suspension dates.",
+        "Review incidents, payment status and suspension dates.",
         "UC24",
         **g.s.violations.report(owner=g.user.university_id),
     )

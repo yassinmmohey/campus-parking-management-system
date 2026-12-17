@@ -1,6 +1,22 @@
 {% extends 'base.html' %}
-{% from 'macros.html' import field,timeinput,pager,panel,empty,decision,permit_card,vehicles,availability,blocks,fines,decisions with context %}
+{% from 'macros.html' import field, pager with context %}
 {% block content %}
-<form class="inline card">{{field('entity','Entity',value=request.args.get('entity',''),optional=true)}}{{field('actor','User ID',value=request.args.get('actor',''),optional=true)}}{% for k in ['from','to'] %}{{field(k,k|capitalize,'date',request.args.get(k,''),optional=true)}}{% endfor %}<button>Filter</button></form><br>
-<section class="card"><div class="scroll"><table><thead><tr><th>Time</th><th>User</th><th>Entity</th><th>ID</th><th>Action</th><th>Details</th></tr></thead><tbody>{% for a in rows %}<tr><td>{{a.timestamp|stamp}}</td><td>{{a.actor}}</td><td>{{a.entity}}</td><td>{{a.entity_id}}</td><td>{{a.action}}</td><td>{{a.details}}</td></tr>{% else %}<tr><td colspan="6">No matching changes.</td></tr>{% endfor %}</tbody></table></div>{{pager()}}</section>
+<form class="inline card">{{field('entity','Entity',value=request.args.get('entity',''),optional=true)}}
+{{field('actor','User ID',value=request.args.get('actor',''),optional=true)}}{% for k in ['from','to'] %}{{field(k,k|capitalize,'date',request.args.get(k,''),optional=true)}}{% endfor %}
+<button>Filter</button>
+</form><br>
+<section class="card">
+<div class="scroll">
+<table>
+<thead>
+<tr><th>Time</th><th>User</th><th>Entity</th><th>ID</th><th>Action</th><th>Details</th>
+</tr>
+</thead><tbody>
+{% for a in rows %}<tr><td>{{a.timestamp|stamp}}</td><td>{{a.actor}}</td><td>{{a.entity}}</td><td>{{a.entity_id}}</td><td>{{a.action}}</td><td>{{a.details}}</td>
+</tr>
+{% else %}<tr><td colspan="6">No matching changes.</td>
+</tr>
+{% endfor %}</tbody>
+</table>
+</div>{{pager()}}</section>
 {% endblock %}

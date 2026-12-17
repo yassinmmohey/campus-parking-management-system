@@ -1,11 +1,21 @@
 {% extends 'base.html' %}
-{% from 'macros.html' import field,timeinput,pager,panel,empty,decision,permit_card,vehicles,availability,blocks,fines,decisions with context %}
+{% from 'macros.html' import pager, empty, decision with context %}
 {% block content %}
-<div class="actions"><a href="?" class="button {{'secondary' if history}}">Pending</a><a href="?view=history" class="button {{'secondary' if not history}}">History</a></div>
-<div class="stack">{% for item in rows %}<article class="card"><div class="section-title"><h2>{{item.plate or item.target_plate}} · {{item.host or item.owner}}</h2>{{badge(item.status)}}</div>
-{% if kind=='registrations' %}<p>{{item.name}} · {{item.make}} · {{item.colour}}</p><a href="/admin/registrations/{{item.registration_id}}">Open registration →</a>
-{% elif kind=='passes' %}<p>{{item.guest_name}} · {{item.guest_contact}} · {{item.purpose}} · {{item.start|stamp}}</p><p>{{item.request_id}} · {{item.credential_id or 'No pass issued'}} · {{item.rejection_reason}}</p>
-{% else %}<p>From {{item.permit_id}} to plate {{item.target_plate}}</p>{% endif %}
+<div class="actions"><a href="?" class="button {{'secondary' if history}}">Pending</a><a href="?view=history" class="button {{'secondary' if not history}}">History</a>
+</div>
+<div class="stack">
+{% for item in rows %}
+<article class="card">
+<div class="section-title">
+<h2>{{item.plate or item.target_plate}} · {{item.host or item.owner}}</h2>{{badge(item.status)}}</div>
+{% if kind=='registrations' %}
+<p>{{item.name}} · {{item.make}} · {{item.colour}}</p><a href="/admin/registrations/{{item.registration_id}}">Open registration →</a>
+{% elif kind=='passes' %}
+<p>{{item.guest_name}} · {{item.guest_contact}} · {{item.purpose}} · {{item.start|stamp}}</p>
+<p>{{item.request_id}} · {{item.credential_id or 'No pass issued'}} · {{item.rejection_reason}}</p>
+{% else %}
+<p>From {{item.permit_id}} to plate {{item.target_plate}}</p>
+{% endif %}
 {% if kind!='registrations' and not history %}{{decision(item.request_id,request.path,kind=='moves')}}{% endif %}</article>
 {% else %}{{empty('No records in this queue.')}}{% endfor %}</div>{{pager()}}
 {% endblock %}

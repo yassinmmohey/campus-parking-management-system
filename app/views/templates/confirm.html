@@ -1,5 +1,10 @@
 {% extends 'base.html' %}
-{% from 'macros.html' import field,timeinput,pager,panel,empty,decision,permit_card,vehicles,availability,blocks,fines,decisions with context %}
+
 {% block content %}
-<form method="post" class="card stack narrow">{{token()}}{% for k,v in fields.items() if k not in ['csrf','confirmed'] %}<div>{{k|replace('_',' ')|capitalize}} · <strong>{{v}}</strong><input type="hidden" name="{{k}}" value="{{v}}"></div>{% endfor %}<button name="confirmed" value="yes">Confirm</button><a href="/">Go back</a></form>
+<form method="post" class="card stack narrow">{{token()}}{% for k,v in fields.items() if k not in ['csrf','confirmed'] %}
+<div>{{k|replace('_',' ')|capitalize}} · <strong>{{v}}</strong><input type="hidden" name="{{k}}" value="{{v}}">
+</div>
+{% endfor %}
+<button name="confirmed" value="yes">Confirm</button><a href="/">Go back</a>
+</form>
 {% endblock %}

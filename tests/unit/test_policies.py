@@ -29,13 +29,13 @@ def test_individual_rules(s: Services, tmp_path: Path) -> None:
     chain = GateRuleChain()
     assert chain.evaluate(ctx) == ""
     changes = [
-        dict(registered=False),
-        dict(plate="X"),
-        dict(credential=replace(item, _status="revoked")),
-        dict(credential=guest(s, "A")),
-        dict(time=item.expiry),
-        dict(suspended=True),
-        dict(free=False),
+        {"registered": False},
+        {"plate": "X"},
+        {"credential": replace(item, _status="revoked")},
+        {"credential": guest(s, "A")},
+        {"time": item.expiry},
+        {"suspended": True},
+        {"free": False},
     ]
     for rule, params, reason in zip(chain.rules, changes, DenyReason, strict=True):
         assert rule.evaluate(replace(ctx, **params)) == reason.value

@@ -5,11 +5,11 @@ import json
 import math
 import os
 import re
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from http.cookiejar import CookieJar
 from time import perf_counter, sleep
-from typing import Callable
 from urllib.error import URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPCookieProcessor, Request, build_opener
@@ -23,7 +23,9 @@ def login(uid: str, password: str) -> Callable:
     client = build_opener(HTTPCookieProcessor(CookieJar()))
     with client.open(URL + "/login", timeout=30) as response:
         token = re.search(r'name="csrf" value="([^"]+)"', response.read().decode())[1]
-    data = urlencode(dict(university_id=uid, password=password, csrf=token)).encode()
+    data = urlencode(
+        {"university_id": uid, "password": password, "csrf": token}
+    ).encode()
     with client.open(URL + "/login", data, timeout=30) as response:
         if response.url != URL + "/" or b"Sign out" not in response.read():
             raise RuntimeError("Login failed. Check the seed and benchmark mode.")
@@ -33,7 +35,12 @@ def login(uid: str, password: str) -> Callable:
 def gate() -> None:
     """Check the decision contract. Unknown demo credentials must still be logged."""
     time = datetime.now(ZoneInfo("Africa/Cairo")).replace(tzinfo=None).isoformat()
-    payload = dict(plate="BENCH", credential_id="BENCH", gate_id="G1", time=time)
+    payload = {
+        "plate": "BENCH",
+        "credential_id": "BENCH",
+        "gate_id": "G1",
+        "time": time,
+    }
     headers = {
         "Content-Type": "application/json",
         "X-Gate-Key": os.getenv("GATE_API_KEY", "campus-demo-2026"),

@@ -57,7 +57,7 @@ def test_replay_100(s: Services, db: Connection) -> None:
     for attempt in range(3):
         for i in range(100):
             with transaction(db):
-                item, duplicate = s.gate.crossing(
+                _item, duplicate = s.gate.crossing(
                     "G1", "a", f"M{i}", "entry" if i % 2 == 0 else "exit", NOW
                 )
                 assert duplicate == bool(attempt)

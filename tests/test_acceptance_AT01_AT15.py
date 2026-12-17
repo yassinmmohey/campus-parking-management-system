@@ -304,7 +304,7 @@ def test_AT12_enforcement(s: Services, tmp_path: Path, clock: FixedClock) -> Non
 
 def test_AT13_cancel(s: Services, clock: FixedClock) -> None:
     """AT13 Requirement tracked: FR13. End early only if count falls below three."""
-    a, b, c = [fine(s) for _ in range(3)]
+    a, b, _c = [fine(s) for _ in range(3)]
     s.payments.record("A1", a.violation_id, "R1", "300", NOW.date())
     with pytest.raises(ValidationError):
         s.violations.cancel("A1", a.violation_id, "Paid")
@@ -352,7 +352,7 @@ def test_AT14_privacy(s: Services, tmp_path: Path) -> None:
 
 def test_AT15_payment(s: Services) -> None:
     """AT15 Requirement tracked: FR15. Exact external receipt, HTTP role tests separately."""
-    a, b, c, d = [fine(s).violation_id for _ in range(4)]
+    a, b, _c, d = [fine(s).violation_id for _ in range(4)]
     before = s.r.suspension.get().end
     s.payments.record("A1", a, "R1", "300", NOW.date())
     assert s.r.violation.get(violation_id=a).status == "paid"

@@ -1,8 +1,9 @@
 """Browser and gate trust boundaries."""
 
+from collections.abc import Callable
 from functools import wraps
 from secrets import compare_digest, token_urlsafe
-from typing import Any, Callable
+from typing import Any
 
 from flask import (
     abort,
@@ -68,8 +69,11 @@ def role_required(*roles: str) -> Callable:
     """Enforce the same restrictions for POST and GET."""
 
     def decorate(fn: Callable) -> Callable:
+        """Bind the required roles to one handler."""
+
         @wraps(fn)
         def wrapped(*args: Any, **kwargs: Any) -> Any:
+            """Reject missing or unauthorized identities."""
             if not g.user or (roles and g.user.role not in roles):
                 raise PermissionDenied("Your role cannot open this page.")
             return fn(*args, **kwargs)
@@ -88,6 +92,15 @@ host = role_required("employee")
 
 def page(template: str, title: str, help_text: str, uc: str = "", **data: Any) -> str:
     """Render one accessible page header."""
+    # Personal reports need full totals, independent of which page is displayed.
+    if template in ("report", "driver/permit"):
+        for key in ("rows", "vehicle_rows", "history"):
+            if key in data:
+                items = data[key]
+                param = key + "_page"
+                number = max(1, request.args.get(param, 1, type=int))
+                data[key] = items[(number - 1) * PAGE_SIZE : number * PAGE_SIZE]
+                data[param] = (number, (len(items) + PAGE_SIZE - 1) // PAGE_SIZE)
     return render_template(
         template + ".html", title=title, help_text=help_text, uc=uc, **data
     )
@@ -96,11 +109,11 @@ def page(template: str, title: str, help_text: str, uc: str = "", **data: Any) -
 def listing(repo: Any, **filters: Any) -> dict:
     """Keep lists bounded to one page."""
     number = max(1, min(1000000, request.args.get("page", 1, type=int)))
-    return dict(
-        rows=repo.all(limit=PAGE_SIZE, offset=(number - 1) * PAGE_SIZE, **filters),
-        number=number,
-        pages=(repo.count(**filters) + PAGE_SIZE - 1) // PAGE_SIZE,
-    )
+    return {
+        "rows": repo.all(limit=PAGE_SIZE, offset=(number - 1) * PAGE_SIZE, **filters),
+        "number": number,
+        "pages": (repo.count(**filters) + PAGE_SIZE - 1) // PAGE_SIZE,
+    }
 
 
 def done(message: str, path: str) -> Any:

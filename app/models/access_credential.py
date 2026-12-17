@@ -4,6 +4,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import datetime
 
+from app.models.enums import PermitStatus, RequestStatus
 from app.services.errors import require
 from app.utils.plate import normalize
 
@@ -46,6 +47,11 @@ class AccessCredential(ABC):
     def in_window(self, time: datetime) -> bool:
         """The window includes its start and excludes its expiry."""
         return self.expiry is not None and self.start <= time < self.expiry
+
+    @property
+    @abstractmethod
+    def status(self) -> PermitStatus | RequestStatus:
+        """Return the stored status for ordered gate checks."""
 
     @abstractmethod
     def is_valid_at(self, time: datetime) -> bool:

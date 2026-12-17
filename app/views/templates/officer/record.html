@@ -1,6 +1,12 @@
 {% extends 'base.html' %}
-{% from 'macros.html' import field,timeinput,pager,panel,empty,decision,permit_card,vehicles,availability,blocks,fines,decisions with context %}
+{% from 'macros.html' import field, timeinput with context %}
 {% block content %}
-<form method="post" class="card form stack">{{token()}}<div class="columns">{{field('plate','Plate')}}{{timeinput('incident_time','Incident time')}}{{field('location','Location')}}</div>
-<fieldset class="stack"><legend>Categories</legend>{% for k,label in categories.items() %}<label><input type="checkbox" name="category" value="{{k}}"> {{label}} · EGP {{tariff[k]}}</label>{% endfor %}</fieldset><button>Record violation</button></form>
+<form method="post" class="card form stack">{{token()}}
+<div class="columns">{{field('plate','Plate')}}{{timeinput('incident_time','Incident time')}}
+{{field('location','Location')}}</div>
+<fieldset class="stack"><legend>Categories</legend>
+{% for k,label in categories.items() %}
+<label><input type="checkbox" name="category" value="{{k}}"> {{label}} · EGP {{tariff[k]}}</label>
+{% endfor %}</fieldset><button>Record violation</button>
+</form>
 {% endblock %}

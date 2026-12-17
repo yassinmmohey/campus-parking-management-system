@@ -7,7 +7,7 @@ from decimal import Decimal
 from enum import Enum
 from sqlite3 import Connection, IntegrityError
 from types import UnionType
-from typing import Any, Generic, get_args, get_origin, get_type_hints
+from typing import Any, ClassVar, Generic, get_args, get_origin, get_type_hints
 
 from app.services.errors import ConflictError, NotFound
 
@@ -48,7 +48,7 @@ class SQLiteRepository(Generic[T]):
     table: str
     model: type
     keys: tuple[str, ...]
-    aliases: dict[str, str] = {}
+    aliases: ClassVar[dict[str, str]] = {}
     omit: tuple[str, ...] = ()
 
     def __init_subclass__(cls) -> None:
@@ -65,6 +65,7 @@ class SQLiteRepository(Generic[T]):
         self.db = db
 
     def _query(self, filters: dict) -> tuple[str, list]:
+        """Compile a bound predicate over mapped fields only."""
         parts, values = [], []
         for key, value in filters.items():
             name, _, op = key.partition("__")
@@ -107,6 +108,7 @@ class SQLiteRepository(Generic[T]):
         ).fetchone()[0]
 
     def _values(self, entity: T) -> dict:
+        """Read persisted values via domain getters."""
         return {
             col: encode(getattr(entity, name))
             for col, (name, _) in self.columns.items()

@@ -1,5 +1,20 @@
 {% extends 'base.html' %}
-{% from 'macros.html' import field,timeinput,pager,panel,empty,decision,permit_card,vehicles,availability,blocks,fines,decisions with context %}
+{% from 'macros.html' import pager with context %}
 {% block content %}
-<div class="actions"><a class="button" href="/officer/crossings/new">＋ Record crossing</a><a href="{{'?' if request.args.get('review') else '?review=1'}}">{{'Show all' if request.args.get('review') else 'Needs review only'}}</a></div><section class="card"><div class="scroll"><table><thead><tr><th>Message ID</th><th>Plate</th><th>Gate</th><th>Time</th><th>Direction</th><th>Status</th></tr></thead><tbody>{% for c in rows %}<tr><td>{{c.message_id}}</td><td>{{c.plate}}</td><td>{{c.gate_id}}</td><td>{{c.time|stamp}}</td><td>{{c.direction}}</td><td>{{badge('needs review' if c.needs_review else 'confirmed')}}</td></tr>{% else %}<tr><td colspan="6">No crossings found.</td></tr>{% endfor %}</tbody></table></div>{{pager()}}</section>
+<div class="actions"><a class="button" href="/officer/crossings/new">＋ Record crossing</a><a href="{{'?' if request.args.get('review') else '?review=1'}}">{{'Show all' if request.args.get('review') else 'Needs review only'}}</a>
+</div>
+<section class="card">
+<div class="scroll">
+<table>
+<thead>
+<tr><th>Message ID</th><th>Plate</th><th>Gate</th><th>Time</th><th>Direction</th><th>Status</th>
+</tr>
+</thead><tbody>
+{% for c in rows %}<tr><td>{{c.message_id}}</td><td>{{c.plate}}</td><td>{{c.gate_id}}</td><td>{{c.time|stamp}}</td><td>{{c.direction}}</td><td>{{badge('needs review' if c.needs_review else 'confirmed')}}</td>
+</tr>
+{% else %}<tr><td colspan="6">No crossings found.</td>
+</tr>
+{% endfor %}</tbody>
+</table>
+</div>{{pager()}}</section>
 {% endblock %}

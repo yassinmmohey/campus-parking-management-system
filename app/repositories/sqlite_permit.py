@@ -1,5 +1,7 @@
 """SQLite storage for Permit records."""
 
+from typing import ClassVar
+
 from app.models.permit import Permit
 
 from .sqlite_base import SQLiteRepository
@@ -11,4 +13,4 @@ class SQLitePermit(SQLiteRepository[Permit]):
     table = "permit"
     keys = ("permit_id",)
     model = Permit
-    aliases = {"credential_id": "permit_id"}
+    aliases: ClassVar[dict[str, str]] = {"credential_id": "permit_id"}

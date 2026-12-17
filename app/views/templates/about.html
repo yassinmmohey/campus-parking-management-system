@@ -1,6 +1,11 @@
 {% extends 'base.html' %}
-{% from 'macros.html' import field,timeinput,pager,panel,empty,decision,permit_card,vehicles,availability,blocks,fines,decisions with context %}
+
 {% block content %}
-<section class="card narrow"><h2>Campus Parking Management System</h2><p>Cairo University · Faculty of Computers and Artificial Intelligence</p><p>A course prototype based on simulated policies. Use synthetic parking records only.</p>
-{% for name,id in [('Youssef Ahmed Anwar','20255051'),('Yassin Mohamed MoheyEldin','20255009'),('Ammar Hatem Saeed','20255056'),('Malek Hesham Salah','20255011'),('Mahmoud Mohamed Mahmoud','20255063'),('Yassien Mohamed Farag','20255022')] %}<div class="line"><strong>{{name}}</strong>{{id}}</div>{% endfor %}</section>
+<section class="card narrow">
+<h2>Campus Parking Management System</h2>
+<p>Cairo University · Faculty of Computers and Artificial Intelligence</p>
+<p>A course prototype based on simulated policies. Use synthetic parking records only.</p>
+{% for name,id in [('Youssef Ahmed Anwar','20255051'),('Yassin Mohamed MoheyEldin','20255009'),('Ammar Hatem Saeed','20255056'),('Malek Hesham Salah','20255011'),('Mahmoud Mohamed Mahmoud','20255063'),('Yassien Mohamed Farag','20255022')] %}
+<div class="line"><strong>{{name}}</strong>{{id}}</div>
+{% endfor %}</section>
 {% endblock %}

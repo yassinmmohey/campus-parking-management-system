@@ -68,7 +68,7 @@ def crossing() -> Any:
     """UC21. Record a physical observation."""
     if request.method == "POST":
         f = request.form
-        item, duplicate = g.s.gate.crossing(
+        _item, duplicate = g.s.gate.crossing(
             *[f.get(k, "") for k in ("gate_id", "plate", "message_id", "direction")],
             moment(f.get("time", "")),
         )

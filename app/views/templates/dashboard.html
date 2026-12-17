@@ -3,7 +3,7 @@
 <div class="heading"><div><div class="eyebrow">{{g.user.role}} overview</div><h1>Welcome, {{g.user.name.split()[0]}}</h1></div><span class="row muted">{{icon('date')}} {{g.now.strftime('%A, %d %B %Y')}}</span></div>
 {% if g.user.role in ['student','employee'] %}
 {{blocks(suspensions)}}
-<div class="columns"><div class="stack">{{permit_card(permit)}}{{vehicles(vehicles)}}</div><div class="stack">{{availability(zones,true)}}
+<div class="columns"><div class="stack">{{permit_card(permit)}}{{vehicles(vehicle_rows)}}</div><div class="stack">{{availability(zones,true)}}
 {% call panel('Unpaid fines','/driver/violations','View details') %}<h2 class="metric">EGP {{total}}</h2>{% if not total %}<small>No outstanding fines</small>{% endif %}{% endcall %}</div></div>
 {% if g.user.role=='employee' %}<p><a class="button" href="/host/passes/new">＋ Request visitor pass</a></p>{% endif %}
 {% else %}

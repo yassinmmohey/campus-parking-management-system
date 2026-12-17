@@ -77,7 +77,7 @@ def permit(key: str | None = None) -> str:
         "Track applications, permits and vehicle changes.",
         "UC10 · UC12",
         permit=g.s.permits.own(uid, key) if key else r.permit.find(owner=uid),
-        vehicles=r.registration.all(owner=uid),
+        vehicle_rows=r.registration.all(owner=uid),
         history=r.permit.all(owner=uid),
         move=r.permit_move_request.find(owner=uid),
     )

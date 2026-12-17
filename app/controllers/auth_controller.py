@@ -71,7 +71,7 @@ def dashboard() -> str:
         info.update(s.violations.report(owner=uid))
         info.update(
             permit=s.r.permit.find(owner=uid),
-            vehicles=s.r.registration.all(owner=uid, limit=3),
+            vehicle_rows=s.r.registration.all(owner=uid, limit=3),
         )
     return page(
         "dashboard",

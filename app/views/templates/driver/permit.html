@@ -5,6 +5,6 @@
 <section class="card"><h2>Move permit</h2><p>Switch your permit to your other approved vehicle. Your expiry date stays the same.</p>
 {% if move %}<p>Last request · {{move.target_plate}} {{badge(move.status)}}</p>{% endif %}
 <form method="post" action="/driver/permit/move">{{token()}}<button>Request move</button></form></section></div>
-<div class="stack">{{vehicles(vehicles)}}
+<div class="stack">{{vehicles(vehicle_rows)}}
 {% call panel("Permit history") %}{% for p in history %}<a class="line" href="/driver/permit/{{p.credential_id}}">{{p.plate}} · {{p.credential_id}} {{badge(p.status)}}</a>{% else %}{{empty("No permits issued.")}}{% endfor %}{% endcall %}</div></div>
 {% endblock %}

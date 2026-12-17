@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import field,timeinput,pager,panel,empty,decision,permit_card,vehicles,availability,blocks,fines,decisions with context %}
+{% block content %}
+<form class="card form stack" method="post">{{token()}}<div class="columns">{{field('guest_name','Guest name')}}{{field('guest_contact','Guest contact')}}{{field('plate','Plate')}}{{field('purpose','Purpose')}}{{field('start','Visit start','datetime-local',hint='Cairo time, up to 14 days ahead.')}}</div><small>You may have up to three pending or unexpired passes.</small><button>Submit request</button></form>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import field,timeinput,pager,panel,empty,decision,permit_card,vehicles,availability,blocks,fines,decisions with context %}
+{% block content %}
+<form class="card form stack" method="post">{{token()}}<div class="columns">{{field('message_id','Message ID')}}{{field('plate','Plate')}}{{field('gate_id','Gate ID',value='G1')}}<label>Direction<select name="direction"><option>entry</option><option>exit</option></select></label>{{timeinput()}}</div><button>Record crossing</button></form>
+{% endblock %}

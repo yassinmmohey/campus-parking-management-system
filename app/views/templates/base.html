@@ -1,0 +1,42 @@
+{% from 'macros.html' import token,badge,icon with context %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ title }} · Campus Parking</title>
+<link rel="icon" href="/static/img/mark.svg">
+<link rel="stylesheet" href="/static/css/app.css">
+<script defer src="/static/js/app.js"></script>
+</head>
+<body class="{% if not g.user %}guest{% endif %}">
+{% set active = g.user and not g.user.temporary_password %}
+{% if g.user %}
+<header><div class="wrap mast">
+<a class="brand" href="/"><img src="/static/img/mark.svg" width="40" height="40" alt=""><span>Campus Parking<small>Cairo University</small></span></a>
+<div class="identity"><div class="avatar">{{g.user.name[:1]}}</div><span>{{g.user.name}}<small>{{g.user.university_id}} · {{g.user.role|capitalize}}</small></span></div>
+<form action="/logout" method="post">{{ token() }}<button class="exit" aria-label="Sign out">{{icon('exit')}}<span>Sign out</span></button></form>
+</div>
+{% if active %}
+{% set links=[('/','Overview'),('/spaces','Availability')] %}
+{% if g.user.role=='administrator' %}
+{% set links=links+[('/admin/registrations','Registrations'),('/admin/permits','Permits'),('/admin/permit-moves','Moves'),('/admin/passes','Visitors'),('/admin/violations','Violations'),('/admin/accounts','Accounts'),('/admin/setup','Setup'),('/admin/audit','Audit log'),('/gate-simulator','Simulator')] %}
+{% elif g.user.role=='officer' %}
+{% set links=links+[('/officer/spaces','Update spaces'),('/gate-simulator','Simulator'),('/officer/gate-log','Gate log'),('/officer/crossings','Crossings'),('/officer/violations/new','Record violation'),('/officer/plates','Plate lookup')] %}
+{% else %}
+{% set links=links+[('/driver/permit','My vehicles'),('/driver/violations','My fines')]+([('/host/passes','Visitor passes')] if g.user.role=='employee' else []) %}
+{% endif %}
+<nav aria-label="Primary"><div class="wrap nav">{% for path,label in links %}<a href="{{path}}" {% if request.path==path or (path!='/' and request.path.startswith(path+'/')) %}aria-current="page"{% endif %}>{{label}}</a>{% endfor %}</div></nav>
+{% endif %}
+</header>
+{% endif %}
+<main class="wrap">
+{% if active and request.path!='/' %}<a class="back" href="/">← Overview</a>{% endif %}
+{% if request.path not in ('/login','/') and not status %}
+<div class="heading"><div><h1>{{title}}</h1><p>{{help_text}}</p></div><small title="Phase 2 use case">{{uc}}</small></div>
+{% endif %}
+<div aria-live="polite">{% for kind,msg in get_flashed_messages(with_categories=true) %}<div class="notice {{kind}}">{{msg}}</div>{% endfor %}{% if error %}<div class="notice error">{{error}}</div>{% endif %}</div>
+{% block content %}{% endblock %}
+</main>
+<footer class="wrap"><span>© Cairo University · Faculty of Computers and Artificial Intelligence</span><span>{% if active %}<a href="/about">About &amp; team</a> · <a href="/change-password">Change password</a> · {% endif %}Africa/Cairo (24h)</span></footer>
+<dialog id="confirm"><h2>Confirm action</h2><p id="question"></p><form method="dialog" class="actions"><button value="no" class="secondary">Go back</button><button value="yes">Confirm</button></form></dialog>
+</body></html>

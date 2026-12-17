@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import field,timeinput,pager,panel,empty,decision,permit_card,vehicles,availability,blocks,fines,decisions with context %}
+{% block content %}
+{% if g.user.role=='officer' %}<form class="inline card" action="/officer/plates">{{field('plate','Vehicle plate',value=plate or '')}}<button>Look up plate</button></form><br>{% endif %}
+{% if rows is defined %}{{blocks(suspensions)}}<div class="section-title"><h2>{{plate or g.user.name}}</h2><strong>Unpaid total · EGP {{total}}</strong></div><div class="stack">{{fines(rows)}}</div>{% endif %}
+{% endblock %}

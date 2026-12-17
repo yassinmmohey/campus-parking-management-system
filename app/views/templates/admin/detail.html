@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import field,timeinput,pager,panel,empty,decision,permit_card,vehicles,availability,blocks,fines,decisions with context %}
+{% block content %}
+<section class="card narrow stack"><div class="section-title"><h2>{{item.plate}}</h2>{{badge(item.status)}}</div><strong>{{item.make}} · {{item.colour}}</strong><div>{{item.owner}} · {{item.name}} · {{item.contact}}</div><div>Eligibility · {{eligible|join(' · ') if eligible else 'Not on current list'}}</div><a href="/evidence/{{item.registration_id}}">Download evidence · {{item.original_name}}</a>
+{% if item.status=='pending' %}{{decision(item.registration_id,'/admin/registrations')}}{% else %}{{item.rejection_reason}}{% endif %}<a href="/admin/registrations">← All applications</a></section>
+{% endblock %}

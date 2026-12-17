@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import field,timeinput,pager,panel,empty,decision,permit_card,vehicles,availability,blocks,fines,decisions with context %}
+{% block content %}
+<div class="stack">{% for p in rows %}<article class="card"><div class="section-title"><h2>{{p.plate}} · {{p.credential_id}}</h2>{{badge(p.status)}}</div><p>{{p.owner}} · {{p.type}} · {{p.start|stamp}} to {{p.expiry|stamp}}</p>{{p.revocation_reason}}
+{% if p.status=='active' %}<form class="inline" method="post" data-confirm="Revoke this permit immediately?">{{token()}}<input type="hidden" name="permit_id" value="{{p.credential_id}}">{{field('reason','Reason')}}<button class="danger">Revoke</button></form>{% endif %}</article>{% else %}{{empty('No permits issued.')}}{% endfor %}</div>{{pager()}}
+{% endblock %}

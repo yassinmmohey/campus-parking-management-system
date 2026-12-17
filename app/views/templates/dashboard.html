@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% from 'macros.html' import permit_card,availability,vehicles,blocks,decisions,panel with context %}
+{% block content %}
+<div class="heading"><div><div class="eyebrow">{{g.user.role}} overview</div><h1>Welcome, {{g.user.name.split()[0]}}</h1></div><span class="row muted">{{icon('date')}} {{g.now.strftime('%A, %d %B %Y')}}</span></div>
+{% if g.user.role in ['student','employee'] %}
+{{blocks(suspensions)}}
+<div class="columns"><div class="stack">{{permit_card(permit)}}{{vehicles(vehicles)}}</div><div class="stack">{{availability(zones,true)}}
+{% call panel('Unpaid fines','/driver/violations','View details') %}<h2 class="metric">EGP {{total}}</h2>{% if not total %}<small>No outstanding fines</small>{% endif %}{% endcall %}</div></div>
+{% if g.user.role=='employee' %}<p><a class="button" href="/host/passes/new">＋ Request visitor pass</a></p>{% endif %}
+{% else %}
+{% if counts is defined %}
+<div class="quick">{% for key,name,symbol in [('registrations','Vehicle registrations','car'),('passes','Visitor passes','people'),('permit-moves','Permit moves','card')] %}
+<a href="/admin/{{key}}" class="card"><div class="section-title">{{icon(symbol)}}{{icon('arrow')}}</div><strong>{{name}}</strong><div><b>{{counts[loop.index0]}}</b> pending</div></a>{% endfor %}</div>
+<div class="columns">{{availability(zones,true)}}{% call panel('Administration') %}{% for path,label in [('/admin/violations','Review fines and payments'),('/admin/accounts','Manage accounts'),('/admin/setup','Configure campus'),('/admin/audit','Browse audit log'),('/gate-simulator','Simulate a gate check')] %}<a href="{{path}}" class="line">{{label}}{{icon('arrow')}}</a>{% endfor %}{% endcall %}</div>
+{% else %}
+<div class="quick">{% for path,label,symbol in [('spaces','Update spaces','grid'),('crossings/new','Record crossing','car'),('violations/new','Record violation','card')] %}<a class="card" href="/officer/{{path}}">{{icon(symbol)}}<strong>{{label}} →</strong></a>{% endfor %}</div>
+{{availability(zones)}}<br>
+{% call panel("Latest decisions","/officer/gate-log","Gate log") %}{{decisions(recent)}}{% endcall %}
+{% endif %}{% endif %}{% endblock %}

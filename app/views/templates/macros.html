@@ -1,0 +1,54 @@
+{% macro token() %}<input type="hidden" name="csrf" value="{{csrf()}}">{% endmacro %}
+{% macro icon(name) %}<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="/static/img/icons.svg#{{name}}"/></svg>{% endmacro %}
+{% macro badge(status) %}<span class="badge {{status|lower|replace(' ','-')}}">{{status|capitalize if status not in ['ALLOW','DENY'] else status}}</span>{% endmacro %}
+{% macro field(key,label,type='text',value='',hint='',optional=false,readonly=false) %}
+<label>{{label}}<input name="{{key}}" type="{{type}}" {% if type not in ('file','password') %}value="{{request.form.get(key,value)}}"{% endif %} {% if not optional %}required{% endif %} {% if readonly %}readonly{% endif %}
+{% if type=='file' %}accept="{{'.csv' if key=='csv' else '.pdf,.png,.jpg,.jpeg'}}"{% elif type=='datetime-local' %}step="1"{% elif type=='number' %}min="1"{% else %}maxlength="250"{% endif %}>{% if hint %}<small>{{hint}}</small>{% endif %}</label>
+{% endmacro %}
+{% macro timeinput(name='time',label='Event time') %}{{field(name,label,'datetime-local',g.now.isoformat(),'Campus local time')}}{% endmacro %}
+{% macro pager() %}
+{% if pages|default(0)>1 %}<div class="actions pager">{% if number>1 %}<a href="{{url_for(request.endpoint,**dict(request.args,page=number-1))}}">← Previous</a>{% endif %} Page {{number}} of {{pages}} {% if number<pages %}<a href="{{url_for(request.endpoint,**dict(request.args,page=number+1))}}">Next →</a>{% endif %}</div>{% endif %}
+{% endmacro %}
+{% macro panel(title,link='',text='') %}<section class="card"><div class="section-title"><h2>{{title}}</h2>{% if link %}<a href="{{link}}">{{text}} →</a>{% endif %}</div>{{caller()}}</section>{% endmacro %}
+{% macro empty(message,link='',text='') %}<div class="empty">{{message}}{% if link %} <a href="{{link}}">{{text}} →</a>{% endif %}</div>{% endmacro %}
+{% macro decision(key,path,moves=false) %}<form method="post" action="{{path}}" class="inline">{{token()}}<input type="hidden" name="key" value="{{key}}"><button name="decision" value="approve" formnovalidate>Approve</button>{% if not moves %}<label><span class="sr">Rejection reason</span><input name="reason" placeholder="Rejection reason" required></label>{% endif %}<button class="danger" name="decision" value="reject">Reject</button></form>{% endmacro %}
+{% macro permit_card(item) %}
+<section class="credential">
+<div class="section-title"><span class="eyebrow">{{icon('card')}} Digital permit</span>{{badge(item.status if item else 'No permit')}}</div>
+{% if item %}<strong class="plate">{{item.plate}}</strong><div>{{item.type|capitalize}} · {{item.credential_id}}</div>
+<div class="dates"><span><small>Valid from</small>{{item.start|stamp}}</span><span><small>Expires</small>{{item.expiry|stamp}}</span></div>
+{% if item.revocation_reason %}<p>{{item.revocation_reason}}</p>{% endif %}
+{% else %}<h2>No permit yet</h2><p>Once your vehicle is approved, your digital permit will appear here.</p><a class="button" href="/driver/registrations/new">＋ Register vehicle</a>{% endif %}
+</section>
+{% endmacro %}
+{% macro availability(zones,compact=false) %}
+<section class="card availability" data-live><div class="section-title"><h2>Free spaces</h2><span class="live" role="status">Live · updated just now</span></div>
+<div class="{{'stack' if compact else 'columns'}}">
+{% for zone in zones %}<article class="zone {{'compact' if compact}}" data-zone="{{zone.zone_id}}">
+<div class="section-title"><div class="row"><span class="zonekey">{{zone.zone_id}}</span><strong>{{zone.name}}</strong></div><div><b data-free>{{zone.free}}</b> <span class="muted">of <span data-total>{{zone.total}}</span></span> <b class="full" {% if zone.free %}hidden{% endif %}>FULL</b></div></div>
+<progress max="{{zone.total or 1}}" value="{{zone.free}}" aria-label="{{zone.name}} free spaces"></progress>
+<small>Last change <span data-change>{{zone.updated|stamp}}</span></small>
+</article>{% else %}{{empty("No general zones have been configured.")}}{% endfor %}
+</div></section>
+{% endmacro %}
+{% macro vehicles(items) %}
+{% call panel("My vehicles","/driver/registrations/new","Register vehicle") %}
+{% for v in items %}<div class="line"><div class="row">{{icon('car')}}<div><strong>{{v.plate}}</strong><small>{{v.colour}} {{v.make}} · <a href="/evidence/{{v.registration_id}}">Evidence</a></small></div></div>{{badge(v.status)}}</div>
+{% if v.rejection_reason %}<p class="notice error">{{v.rejection_reason}}</p>{% endif %}
+{% else %}{{empty("No vehicle registrations yet.")}}{% endfor %}
+{% endcall %}
+{% endmacro %}
+{% macro blocks(items) %}{% for b in items %}<div class="notice {{'error' if b.is_active_at(g.now)}}">{{badge('suspended' if b.is_active_at(g.now) else 'ended')}} {{b.start|stamp}} to {{(b.ended_at or b.end)|stamp}}{% if b.is_active_at(g.now) %} · Entry paused. Exit is allowed.{% endif %}</div>{% endfor %}{% endmacro %}
+{% macro fines(items) %}
+{% for v in items %}<article class="card incident">
+<div class="section-title"><div><h2>{{v.plate}} · EGP {{v.amount}}</h2><small>{{v.violation_id}} · {{v.incident_time|stamp}} · {{v.location}}</small></div>{{badge(v.status)}}</div>
+<p>{% for c in v.categories %}{{categories[c]}}{{' · ' if not loop.last}}{% endfor %}</p>
+{% if v.cancellation_reason %}<p>{{v.cancellation_reason}}</p>{% endif %}
+{% if g.user.role=='administrator' %}
+{% if v.status=='unpaid' %}<div class="actions"><a class="button" href="/admin/violations/{{v.violation_id}}/payment">Record payment</a><form method="post" class="inline" data-confirm="Cancel this unpaid violation?">{{token()}}<input type="hidden" name="key" value="{{v.violation_id}}"><input name="reason" aria-label="Cancellation reason" required placeholder="Reason for cancellation"><button class="danger">Cancel violation</button></form></div>
+{% elif v.status=='paid' %}<a href="/admin/violations/{{v.violation_id}}/payment">View receipt →</a>{% endif %}{% endif %}</article>
+{% else %}{{empty('No violations recorded.')}}{% endfor %}
+{% endmacro %}
+{% macro decisions(items) %}
+<div class="scroll"><table><thead><tr><th>Plate</th><th>Time</th><th>Gate</th><th>Credential</th><th>Decision</th><th>Reason</th></tr></thead><tbody>{% for d in items %}<tr><td><strong>{{d.plate}}</strong></td><td>{{d.time|stamp}}</td><td>{{d.gate_id}}</td><td>{{d.credential_id}}</td><td>{{badge('ALLOW' if d.allowed else 'DENY')}}</td><td>{{d.reason or '—'}}</td></tr>{% else %}<tr><td colspan="6">No gate decisions yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endmacro %}

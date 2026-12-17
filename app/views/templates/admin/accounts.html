@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import field,timeinput,pager,panel,empty,decision,permit_card,vehicles,availability,blocks,fines,decisions with context %}
+{% block content %}
+{% if temp %}<div class="notice success">Account created. Share this temporary password securely. It is shown once. <strong>{{temp}}</strong></div>{% endif %}
+<form method="post" class="inline card">{{token()}}{{field('university_id','University ID')}}<label>Role<select name="role"><option value="">From eligibility list</option>{% for r in roles %}<option>{{r}}</option>{% endfor %}</select></label>{{field('password','Temporary password','password',optional=true)}}<button>Create account</button></form><p>Leave the password blank to generate one automatically.</p>
+<section class="card"><div class="scroll"><table><thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Status</th><th>Account access</th></tr></thead><tbody>
+{% for u in rows %}<tr><td>{{u.university_id}}</td><td>{{u.name}}</td><td>{{u.role}}</td><td>{{badge('active' if u.active else 'inactive')}}</td><td>{% if u.active %}<form method="post" action="/admin/accounts/deactivate" class="inline" data-confirm="Deactivate {{u.university_id}} and revoke any active permit?">{{token()}}<input type="hidden" name="university_id" value="{{u.university_id}}"><input name="reason" aria-label="Reason for deactivation" placeholder="Reason" required><button class="danger">Deactivate</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>{{pager()}}</section>
+{% endblock %}

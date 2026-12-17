@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import field,timeinput,pager,panel,empty,decision,permit_card,vehicles,availability,blocks,fines,decisions with context %}
+{% block content %}
+<div class="notice">Current semester · {{term.start if term else 'None'}} {{'to ' ~ term.end if term}} · {{size}} eligible IDs</div>
+<div class="columns">
+<form class="card stack" method="post">{{token()}}<h2>Semester</h2>{{field('start','Start date','date')}}{{field('end','End date','date')}}<button name="action" value="semester">Add semester</button></form>
+<form class="card stack" method="post" enctype="multipart/form-data">{{token()}}<h2>Eligibility list</h2><label>Semester<select name="semester" required>{% for t in terms %}<option value="{{t.start}}" {{'selected' if term and t.start==term.start}}>{{t.start}} to {{t.end}}</option>{% endfor %}</select></label>{{field('csv','Replacement CSV','file')}}<a href="/admin/sample.csv">Download sample CSV</a><button name="action" value="upload">Replace list</button></form>
+<form class="card stack" method="post">{{token()}}<h2>Gates</h2>{{field('gate_id','Gate ID')}}{{field('location','Location')}}<button name="action" value="gate">Register gate</button><small>{% for x in gates %}{{x.gate_id}} · {{x.location}}<br>{% endfor %}</small></form>
+<form class="card stack" method="post">{{token()}}<h2>Zones</h2>{{field('zone_id','Zone ID')}}{{field('name','Zone name')}}<label><input type="checkbox" name="general" checked> General zone</label><button name="action" value="zone">Add zone</button></form>
+{% for bulk in (false,true) %}<form class="card stack" method="post">{{token()}}<h2>{{'Bulk create spaces' if bulk else 'Single space'}}</h2><label>Zone<select name="zone_id" required>{% for z in zones %}<option value="{{z.zone_id}}">{{z.zone_id}} · {{z.name}}</option>{% endfor %}</select></label>{{field('space_id','Prefix (e.g. ZC-)' if bulk else 'Space ID')}}{% if bulk %}{{field('count','Number of spaces','number')}}{% endif %}<button name="action" value="{{'bulk' if bulk else 'single'}}">{{'Create spaces' if bulk else 'Add space'}}</button></form>{% endfor %}</div>
+{% endblock %}

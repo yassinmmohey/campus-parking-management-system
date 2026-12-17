@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import field,timeinput,pager,panel,empty,decision,permit_card,vehicles,availability,blocks,fines,decisions with context %}
+{% block content %}
+<form class="card stack narrow" method="post" data-confirm="Mark this fine as paid in full?">{{token()}}<h2>{{item.plate}} · EGP {{item.amount}}</h2><small>{{item.violation_id}} · {{item.status}}</small>
+{% if receipt %}<p>Receipt {{receipt.receipt_reference}} · EGP {{receipt.amount}} · {{receipt.payment_date}}</p>
+{% elif item.status=='unpaid' %}{{field('receipt','Receipt reference')}}{{field('amount','Full amount (EGP)','number')}}{{field('payment_date','Payment date','date',g.now.date())}}<button>Record payment</button>{% endif %}<a href="/admin/violations">← All violations</a></form>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import field,timeinput,pager,panel,empty,decision,permit_card,vehicles,availability,blocks,fines,decisions with context %}
+{% block content %}
+<form method="post" class="inline card">{{token()}}{{field('gate_id','Gate ID',value='G1')}}{{field('plate','Plate')}}{{field('credential_id','Permit or pass ID')}}{{field('time','Check time','datetime-local',g.now.isoformat())}}<button>Check entry</button></form>
+{% if result %}<div class="notice {{'success' if result.allowed else 'error'}}" role="status"><strong>{{'ALLOW' if result.allowed else 'DENY'}}</strong> · {{result.reason or 'Entry permitted'}} · {{result.plate}}</div>{% endif %}<br>
+{% call panel("Latest decisions") %}{{decisions(rows)}}{% endcall %}
+{% endblock %}

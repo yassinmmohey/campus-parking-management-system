@@ -1,0 +1,5 @@
+target-version = "py311"
+
+[lint.per-file-ignores]
+# The course specifies this test filename.
+"tests/test_acceptance_AT01_AT15.py" = ["N999"]
